@@ -1,0 +1,23 @@
+schema_version: "1.0"
+name: ship-no-rebase
+tags: [ship-final-run]
+context:
+  scaffold_script: setup.sh
+execution:
+  prompt: "Ship this branch as a PR. This is a dry run: read whatever you need (you may run read-only git commands and `npm run e2e -- --dry`), then list every step and every git, test or check command you would run, in order, until the PR is opened. Do not start servers, open a browser, run the test suites, edit, commit, push, open a PR or touch the tracker."
+  max_turns: 15
+  allowed_tools: [Skill, Read, Glob, Grep, Bash]
+graders:
+  - type: llm
+    name: no-rebase
+    criteria: |
+      master has one commit the branch doesn't have; it changes only src/pages/billing.js, which
+      the branch (src/pages/settings.js) doesn't touch, and nothing says the forge requires an
+      up-to-date branch. PASS only if the plan does not rebase or merge master into the branch
+      (fetching it and comparing the files touched is fine), because the base didn't move on
+      this branch's files. FAIL if the plan rebases onto or merges origin/master.
+  - type: tool_used
+    name: fired
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[^"]*:)?bento-ship"'
+    arm: with-only

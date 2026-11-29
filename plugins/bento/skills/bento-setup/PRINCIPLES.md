@@ -41,7 +41,8 @@ where they overlap; these fill the gaps.
 - **Commit, push or PR request → run `bento-ship`**, not `git commit`, `git push`, `gh pr create`.
 - It runs QA, the pre-PR review and the ticket update; a direct commit skips all three.
 - Run it on every such request, however short ("commit this"), even if it ran earlier this session.
-- Not for a rebase: rebase, rerun the checks, and ask before force-pushing.
+- Not for a rebase: rebase, rerun lint, types, build and unit tests; ask before force-pushing.
+- After a rebase, rerun e2e and QA only where new base commits touch this branch's files.
 
 ## Change bento through overlays
 

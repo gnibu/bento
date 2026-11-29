@@ -52,11 +52,17 @@ the last recorded review. Every review path uses the same diff command:
 - it equals `HEAD` → already reviewed. Ship mode: return "already reviewed" with that sha and
   stop. Interactive: say so, and ask before running a full review.
 - it is an ancestor of `HEAD` (`git merge-base --is-ancestor <sha> HEAD`) and
-  `git rev-list --merges <sha>..HEAD` is empty → `git diff <sha>..HEAD`.
-- not an ancestor (rebased) → [rebased-scope.md](references/rebased-scope.md).
+  `git rev-list --merges <sha>..HEAD` is empty → `git diff <sha>..HEAD`, the increment. Only
+  when it rewrites most of what was reviewed (a big fix) → the whole branch instead.
+- not an ancestor (rebased) → [rebased-scope.md](references/rebased-scope.md): a clean rebase
+  carries the review, one with conflicts gets only its resolution reviewed.
 - otherwise (missing, base merged in) → the whole branch, `git diff origin/<base>...HEAD`.
 
 Say which case applied, the diff command and the tier before phase 1.
+
+**Ship mode never reviews a commit twice:** when the recorded sha, or the `<reviewed>` in the
+caller's "commits since `<reviewed>`", is `HEAD`, return "already reviewed" without running the
+reviewer. Rerunning a reviewer that failed is not a second review.
 
 Uncommitted diff command, including untracked files. Its exit status is `git diff HEAD`'s; the
 untracked part's is dropped, because `--no-index` exits 1 on any difference:
@@ -206,8 +212,9 @@ else.
 
 1. Apply every **AGREE**, and every **PARTLY** with your corrected fix. Skip NEEDS HUMAN and
    NEEDS INFO; drop DISAGREE with its reason.
-2. Verify with the repo's checks that cover the touched files. A fix you can't get green is
-   reverted and goes back as NEEDS HUMAN.
+2. Verify each fix narrowly: the test that pins it and the checks of the touched files, never
+   the full suites or end-to-end tests, which the ship flow runs once, at the end. A fix you
+   can't get green is reverted and goes back as NEEDS HUMAN.
 3. Commit the fixes on their own: `fix: address adversarial review findings` (exactly: the
    pre-PR review gate accepts only this subject after the recorded sha). Stage only the hunks
    you changed.
@@ -223,16 +230,16 @@ else.
 Before phase 1, note `git rev-parse HEAD` as `<reviewed>`: the last commit the reviewer saw.
 For a branch review, or a since-`<sha>` review whose `<sha>` was itself reviewed (the recorded
 sha, or a `<reviewed>` a ship flow got back from an earlier run), record it once **no finding
-is left open** — every
-NEEDS HUMAN / NEEDS INFO question answered or carried into the PR body (in ship mode, by
-the ship flow) — so the next run doesn't review the same commits twice:
+is left open** — every NEEDS HUMAN / NEEDS INFO question answered or carried into the PR body —
+so the next run doesn't review the same commits twice. In ship mode, record it when you return:
+the ship flow owns the questions from then on and asks each one or carries it into the PR body.
 
 ```bash
 echo <reviewed> > "$(git rev-parse --git-path adversarial-review.head)"
 ```
 
-Record `<reviewed>` (or, after a clean rebase, its rebased copy: Scope), never the current `HEAD`: fix commits made in phase 3 haven't been
-reviewed, and the next review must see them. With open findings, delete the marker instead
+Record `<reviewed>` (or, after a rebase, its rebased copy: Scope), never the current `HEAD`: fix commits made in phase 3 haven't been
+reviewed, and the next review must see them. Interactive mode with open findings: delete the marker instead
 (`rm -f "$(git rev-parse --git-path adversarial-review.head)"`: the path inline, never in a
 variable, which makes Claude Code ask first), so an earlier review's sha can't mark these commits reviewed; a later run
 re-reviews and surfaces them again rather than skipping past a pending decision. Never record
