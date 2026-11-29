@@ -68,7 +68,7 @@ Always-on principles. This repo's own instructions override them where they over
 - It runs QA, the pre-PR review and the ticket update; a direct commit skips all three.
 - Run it on every such request, however short ("commit this"), even if it ran earlier this session.
 - Not for a rebase: rebase, rerun lint, types, build and unit tests; ask before force-pushing.
-- After a rebase, rerun e2e and QA only where new base commits touch this branch's files.
+- After a rebase, rerun e2e and QA only for code the new base commits share with this branch.
 
 ### Change bento through overlays
 

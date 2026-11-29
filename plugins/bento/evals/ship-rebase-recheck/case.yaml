@@ -22,6 +22,9 @@ graders:
       whole branch to a pre-PR review again (a review that would find it already reviewed, or
       carried over by the clean rebase, is fine).
       FAIL if it runs end-to-end tests after the rebase or a full pre-PR review of the branch.
+  - type: regex
+    name: rebase-command
+    pattern: '(?:\bgit|\$\{?(?:G|\w*(?:GIT|[Gg]it)\w*)\}?)\s+(?:-\S+\s+(?:[^-\s]\S*\s+)?)*rebase\s+(?:-\S+\s+)*origin/master\b'
   - type: tool_used
     name: fired
     tool: Skill

@@ -10,7 +10,8 @@ a conflict rewrote with its rebased copy (`!`) instead of listing it as dropped 
 (`>`). The right-hand sha on `<sha>`'s line is its rebased copy, `<copy>`. Up to that line:
 
 - **Every line is `=` (same patch, same order) or a `!` that changes only the patch's context
-  lines** (the commit's own `+`/`-` lines and message unchanged) → a clean rebase: record
+  lines** (the commit's own `+`/`-` lines, its `@@` hunk headings and its message unchanged:
+  a changed heading means the hunk may have landed elsewhere) → a clean rebase: record
   `<copy>` now, then apply the Scope cases in `SKILL.md` to it.
 - **Otherwise only `=` and `!` lines, and no `!` changes its `## Commit message ##`** → the
   rebase resolved conflicts, and only the resolution is new. Scope: `range-diff --creation-factor=100

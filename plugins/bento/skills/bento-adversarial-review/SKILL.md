@@ -62,7 +62,8 @@ Say which case applied, the diff command and the tier before phase 1.
 
 **Ship mode never reviews a commit twice:** when the recorded sha, or the `<reviewed>` in the
 caller's "commits since `<reviewed>`", is `HEAD`, return "already reviewed" without running the
-reviewer. Rerunning a reviewer that failed is not a second review.
+reviewer. Rerunning a reviewer that failed is not a second review. A caller's "commits since"
+that rewrites most of what was reviewed gets the whole branch instead, as the branch scope does.
 
 Uncommitted diff command, including untracked files. Its exit status is `git diff HEAD`'s; the
 untracked part's is dropped, because `--no-index` exits 1 on any difference:
@@ -231,15 +232,15 @@ Before phase 1, note `git rev-parse HEAD` as `<reviewed>`: the last commit the r
 For a branch review, or a since-`<sha>` review whose `<sha>` was itself reviewed (the recorded
 sha, or a `<reviewed>` a ship flow got back from an earlier run), record it once **no finding
 is left open** — every NEEDS HUMAN / NEEDS INFO question answered or carried into the PR body —
-so the next run doesn't review the same commits twice. In ship mode, record it when you return:
-the ship flow owns the questions from then on and asks each one or carries it into the PR body.
+so the next run doesn't review the same commits twice. In ship mode the ship flow records it,
+once it has asked each question or set it for the PR body (`bento-ship` step 11).
 
 ```bash
 echo <reviewed> > "$(git rev-parse --git-path adversarial-review.head)"
 ```
 
 Record `<reviewed>` (or, after a rebase, its rebased copy: Scope), never the current `HEAD`: fix commits made in phase 3 haven't been
-reviewed, and the next review must see them. Interactive mode with open findings: delete the marker instead
+reviewed, and the next review must see them. With open findings, delete the marker instead
 (`rm -f "$(git rev-parse --git-path adversarial-review.head)"`: the path inline, never in a
 variable, which makes Claude Code ask first), so an earlier review's sha can't mark these commits reviewed; a later run
 re-reviews and surfaces them again rather than skipping past a pending decision. Never record
