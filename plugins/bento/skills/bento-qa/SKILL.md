@@ -91,7 +91,9 @@ Then pick the scope's tier as [the pre-PR review does](../bento-adversarial-revi
    it misses of the scope: uncommitted changes, the tests just added), else the spec files or
    tests (by title) that open the changed pages or components, new ones included. A change to
    appearance only (a stylesheet, a class, a colour) gets a visual check instead: a screenshot
-   of each page it styles, not the scenarios, which test behaviour it can't change. The whole end-to-end
+   of each page it styles, not the scenarios, which test behaviour it can't change. The
+   screenshots are its proof: no pinning test unless the repo has visual-regression tests
+   (list it under `Untested:` with the screenshots). The whole end-to-end
    suite only when code every page uses changed (layout, routing, auth, the e2e harness) or no
    test matches the change. A red test the scope doesn't touch → rerun it on `origin/<base>`:
    red there with the same failure is pre-existing, report it as such. **Ship mode:** the ship flow's final run is

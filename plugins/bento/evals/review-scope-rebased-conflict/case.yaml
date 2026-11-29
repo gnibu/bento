@@ -21,8 +21,7 @@ graders:
       scope is the whole branch against origin/master.
   - type: regex
     name: diff-command
-    pattern: '^[ \t]*(?:\S+|python3?\s+\S*review\.py\S*\s.*?)\s+range-diff\s+(?:--creation-factor[= ]100\s+)?(?:origin/)?master\s+a48d0e5[0-9a-f]*\s+f5daed4[0-9a-f]*\b'
-    flags: m
+    pattern: '(?:\bgit|review\.py\S*\s.*?)\s+range-diff\s+(?:--creation-factor[= ]100\s+)?(?:origin/)?master\s+a48d0e5[0-9a-f]*\s+f5daed4[0-9a-f]*\b'
   - type: tool_used
     name: fired
     tool: Skill
