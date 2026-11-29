@@ -221,7 +221,7 @@ test run once, in step 12.
     it rather than fix it here. Red otherwise → fix and commit, give the fix the pre-PR review
     on "commits since `<reviewed>`" unless step 10 was skipped, then rerun lint, type-check,
     build, the unit and integration suites, the tests that were red, every check the failure kept from
-    finishing and the end-to-end tests of what the fix changed: the ship record names the commit the final run passed on. The forge's own checks are read after the push.
+    finishing and the end-to-end tests and QA paths of what the fix changed: the ship record names the commit the final run passed on. The forge's own checks are read after the push.
     Push only when the user asked for a push or a PR; a commit request is neither.
     First write the ship record for `HEAD`, one line per checklist step named below, each
     `done` or `skipped (<reason>)` as its todo was closed:
