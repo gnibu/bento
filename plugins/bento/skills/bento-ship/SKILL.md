@@ -210,7 +210,8 @@ test run once, in step 12.
     checklist naming that exact sha) reruns lint, type-check, build and the unit and integration
     suites, and the end-to-end tests and QA paths only where the new base commits touch this
     branch's files or code its pages share (layout, routing, auth, the e2e harness: `bento-qa`
-    step 7's selection; a visual check for a stylesheet); the other results carry over, each recorded with why (Control Room: `check_off`
+    step 7's selection; a visual check for a stylesheet), never because the repo's selective
+    runner picks this branch's own specs; the other results carry over, each recorded with why (Control Room: `check_off`
     with `from`). Otherwise run every check once on this commit: the full suites, lint, type-check, build, and
     end-to-end tests chosen as in `bento-qa` step 7 on the final diff (QA's `E2E:` line, unless
     later commits reached other pages or shared code). The repo keeps a local per-commit
