@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Ship's final run rechecks fixes fully.** After a rebase, a fix committed then also reruns
+  the end-to-end tests and QA paths of what it changed, and a fix for a red test reruns the
+  integration suites, not only the unit suites, and the QA paths of what it changed.
 - **Ship: review once, recheck only what changed.** `bento-ship` runs the one full pre-PR
   review early, right after syncing and before QA and the checks, so its fixes no longer send
   them round again; after that it reviews only increments ("commits since `<reviewed>`"), and

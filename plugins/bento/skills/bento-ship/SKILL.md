@@ -211,7 +211,8 @@ test run once, in step 12.
     suites, and the end-to-end tests and QA paths only where the new base commits touch this
     branch's files or code its pages share (layout, routing, auth, the e2e harness: `bento-qa`
     step 7's selection; a visual check for a stylesheet), never because the repo's selective
-    runner picks this branch's own specs; the other results carry over, each recorded with why (Control Room: `check_off`
+    runner picks this branch's own specs, plus those of what a fix committed after the rebase
+    changed; the other results carry over, each recorded with why (Control Room: `check_off`
     with `from`). Otherwise run every check once on this commit: the full suites, lint, type-check, build, and
     end-to-end tests chosen as in `bento-qa` step 7 on the final diff (QA's `E2E:` line, unless
     later commits reached other pages or shared code). The repo keeps a local per-commit
@@ -219,8 +220,8 @@ test run once, in step 12.
     branch doesn't touch → rerun it on `origin/<base>`: red there with the same failure is pre-existing, report
     it rather than fix it here. Red otherwise → fix and commit, give the fix the pre-PR review
     on "commits since `<reviewed>`" unless step 10 was skipped, then rerun lint, type-check,
-    build, the unit suites, the tests that were red, every check the failure kept from
-    finishing and the end-to-end tests of what the fix changed: the ship record names the commit the final run passed on. The forge's own checks are read after the push.
+    build, the unit and integration suites, the tests that were red, every check the failure kept from
+    finishing and the end-to-end tests and QA paths of what the fix changed: the ship record names the commit the final run passed on. The forge's own checks are read after the push.
     Push only when the user asked for a push or a PR; a commit request is neither.
     First write the ship record for `HEAD`, one line per checklist step named below, each
     `done` or `skipped (<reason>)` as its todo was closed:
