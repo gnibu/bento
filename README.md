@@ -46,14 +46,15 @@ Everything ships as skills (`bento-*`, plus `wup`) under `plugins/bento/skills/`
   - `bento-prototype` — throwaway spike to make a design decision cheaply; decide by observation.
   - `bento-multi-phase-plan` — plan a large change as verifiable units before implementing.
     Plan-only requests stop at the plan; preparation inside a build request continues the work.
-  - `bento-ship` — the whole PR flow: commit, sync on the current base, affected docs, QA,
-    a conditional security audit, verify, pre-PR review, one stop for decisions, push/PR,
-    ticket update. Reads the base branch, forge and
+  - `bento-ship` — the whole PR flow: commit, sync on the current base, one early pre-PR
+    review, affected docs, QA, a conditional security audit, verify, reviews of the fixes only,
+    one stop for decisions, push/PR, ticket update. Reads the base branch, forge and
     tracker from the repo's AGENTS.md, so a repo needs no PR skill of its own.
   - `bento-adversarial-review` — the other model family (Codex under Claude, Claude under
     Codex) reviews the diff; every finding is triaged against the code before any fix.
-    Reviews only the commits since its last recorded review; a small, local change gets a quick
-    review (lighter model and effort), a risky or large one the full review.
+    Reviews only the commits since its last recorded review, and after a rebase with conflicts
+    only their resolution; a small, local change gets a quick review (lighter model and
+    effort), a risky or large one the full review.
   - `bento-qa` — exercise a change on its real surface (browser/CLI/API), pin each changed
     behavior with a test, and bootstrap a test system when the repo has none. `bento-ship` runs it.
   - `bento-spec` — turn vague intent into a precise, executable spec before building.
@@ -94,22 +95,25 @@ targeted.
 
 ```mermaid
 flowchart TD
-  S[1-5 Commit, ticket, sync, learnings, docs] --> QA
+  S[1-3 Commit, ticket, sync] --> V[10 Pre-PR review: the full one, once] --> D[4-5 Learnings, docs] --> QA
   subgraph QA["6 bento-qa, ship mode: once"]
     Q1[Exercise each path: an e2e test that drives it, else by hand] --> Q2[Pin each behavior with a test, seen red then green]
     Q2 --> Q3[Fix: rerun that test and path only]
   end
   QA --> C[7 Targeted checks: pinning tests, lint, type-check]
-  C --> H[8 Self-review, hotspots] --> V[10 Pre-PR review] --> ST{11 Stop for decisions?}
-  H & V & ST -.->|a commit| C
-  ST --> F[12 Fetch base, rebase if it moved on this branch's files, review the rebase]
+  C --> H[8 Self-review, hotspots] --> I[10 Pre-PR review of the commits since] --> ST{11 Stop for decisions?}
+  H & I & ST -.->|a commit| C
+  ST --> F[12 Fetch base, rebase only if it moved on this branch's files, review the resolution]
   F --> FULL[["Full run, once: through the repo's merge checklist if it has one"]]
   FULL -->|red| FIX[Fix, commit, review the fix] --> FULL
   FULL -->|green| P[Push and PR, only when asked]
 ```
 
 A pre-PR review recorded before a clean rebase still counts: `git range-diff` shows the
-reviewed commits unchanged, so only later commits are reviewed.
+reviewed commits unchanged, so only later commits are reviewed. After a rebase with conflicts,
+only the resolution is reviewed. A branch already checked and then rebased reruns lint,
+type-check, build and unit tests, and the end-to-end tests only for files the new base commits
+also touch.
 
 ## Repo overlays
 
