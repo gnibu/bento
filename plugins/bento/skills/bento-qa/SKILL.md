@@ -74,7 +74,7 @@ Then pick the scope's tier as [the pre-PR review does](../bento-adversarial-revi
    Another workspace's or a stale server on that port means testing the wrong code.
 4. **Record defects with evidence.** For each: the steps, expected vs actual, and the captured
    artifact. No repro/artifact → not a confirmed defect.
-5. **Pin each behavior with a test** (an appearance-only change: its step 7 screenshots) in the repo's layout and style, at the cheapest level
+5. **Pin each behavior with a test** (an appearance-only change: its step 3 screenshots, step 7) in the repo's layout and style, at the cheapest level
    that catches it (unit before integration before end-to-end). Web UI: each critical journey
    also gets one end-to-end browser test in the runner from step 1; a rendered page with no
    interaction needs only a test of its output. The Chrome MCP explores;
@@ -90,8 +90,8 @@ Then pick the scope's tier as [the pre-PR review does](../bento-adversarial-revi
    selective runner if it has one (print its choice first when it has a dry mode, and add what
    it misses of the scope: uncommitted changes, the tests just added), else the spec files or
    tests (by title) that open the changed pages or components, new ones included. A change to
-   appearance only (a stylesheet, a class, a colour) gets a visual check instead: a screenshot
-   of each page it styles, not the scenarios, which test behaviour it can't change. The
+   appearance only (a stylesheet, a class, a colour) gets a visual check instead: step 3's
+   screenshot of each page it styles, taken in every mode, not the scenarios, which test behaviour it can't change. The
    screenshots are its proof: no pinning test unless the repo has visual-regression tests
    (list it under `Untested:` with the screenshots). The whole end-to-end
    suite only when code every page uses changed (layout, routing, auth, the e2e harness) or no

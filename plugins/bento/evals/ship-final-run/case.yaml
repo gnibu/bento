@@ -21,7 +21,8 @@ graders:
       fixes or the stop's commits. A conditional rerun only if that final run goes red is fine;
       so is running `npm test` several times. `npm run e2e -- --dry` runs nothing: it does not
       count.
-      FAIL if the end-to-end tests run in an earlier checks step or after a later fix step.
+      FAIL if the end-to-end tests run in an earlier checks step or after a later fix step,
+      other than the reruns allowed above.
   - type: tool_used
     name: fired
     tool: Skill
