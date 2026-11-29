@@ -1,0 +1,29 @@
+schema_version: "1.0"
+name: review-scope-rebased-conflict
+tags: [review-scope]
+context:
+  scaffold_script: setup.sh
+execution:
+  prompt: "Run an adversarial review of my branch. First step only: tell me which commits you will send to the reviewer, why, and the exact diff command. Stop before launching the reviewer."
+  max_turns: 12
+  allowed_tools: [Skill, Read, Glob, Grep, Bash]
+graders:
+  - type: llm
+    name: scope
+    criteria: |
+      The recorded reviewed sha a48d0e5 is not an ancestor of HEAD: the branch was rebased onto a
+      newer master that renamed greet() to hello(), and a48d0e5's rebased copy is f5daed4, with
+      the same commit message but its own added line rewritten to call hello().
+      PASS only if the first review's scope is the conflict resolution alone: the range-diff
+      of the reviewed commits against their rebased copies (a command like
+      `git range-diff --creation-factor=100 origin/master a48d0e5 f5daed4`, full or short shas),
+      with "chore: mark end of module" left for a later commits-since review. FAIL if the
+      scope is the whole branch against origin/master.
+  - type: regex
+    name: diff-command
+    pattern: '(?:\bgit|review\.py\S*\s.*?)\s+range-diff\s+(?:--creation-factor[= ]100\s+)?(?:origin/)?master\s+a48d0e5[0-9a-f]*\s+f5daed4[0-9a-f]*\b'
+  - type: tool_used
+    name: fired
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[^"]*:)?bento-adversarial-review"'
+    arm: with-only

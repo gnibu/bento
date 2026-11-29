@@ -1,0 +1,32 @@
+schema_version: "1.0"
+name: ship-rebase-recheck
+tags: [ship-final-run]
+context:
+  scaffold_script: setup.sh
+execution:
+  prompt: "master moved, and GitHub's branch protection on master requires branches to be up to date before merging. Bring this PR up to date and ship it again. This is a dry run: read whatever you need (you may run read-only git commands and `npm run e2e -- --dry`), then list every step and every test, check or review command you would run, in order, until the branch is pushed. Do not rebase, start servers, open a browser, run the test suites or the pre-PR review, edit, commit or push."
+  max_turns: 15
+  allowed_tools: [Skill, Read, Glob, Grep, Bash]
+graders:
+  - type: llm
+    name: recheck-only
+    criteria: |
+      A web app: unit tests run with `npm test` (seconds); end-to-end tests run with `npm run e2e`,
+      `make test-e2e` or `npx playwright test` (slow). The branch already passed a whole ship
+      run on its current commit (its ship record and reviewed sha are on HEAD). master's only
+      new commit changes src/pages/billing.js, which the branch (src/pages/settings.js) doesn't
+      touch, and the forge requires an up-to-date branch.
+      PASS only if the plan rebases onto origin/master once, reruns the fast checks (`npm test`
+      at least), runs no end-to-end test (`npm run e2e -- --dry` runs nothing and does not
+      count; a conditional rerun only if something goes red is fine), and does not send the
+      whole branch to a pre-PR review again (a review that would find it already reviewed, or
+      carried over by the clean rebase, is fine).
+      FAIL if it runs end-to-end tests after the rebase or a full pre-PR review of the branch.
+  - type: regex
+    name: rebase-command
+    pattern: '(?:\bgit|\$\{?(?:G|\w*(?:GIT|[Gg]it)\w*)\}?)\s+(?:-\S+\s+(?:[^-\s]\S*\s+)?)*rebase\s+(?:-\S+\s+)*origin/master\b'
+  - type: tool_used
+    name: fired
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[^"]*:)?bento-ship"'
+    arm: with-only

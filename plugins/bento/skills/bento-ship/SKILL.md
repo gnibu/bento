@@ -60,6 +60,12 @@ the user's request, a repo preference, or its condition not met (`docs: skipped,
 change`). Your own sense that a step adds nothing is not a reason. A step whose skill finds
 nothing to do (bento-learn: no learning survives) is done, not skipped.
 
+**Order: 1–3, 10, 4–9, 11–15.** The full pre-PR review runs on the code as written, before QA
+and the checks, so its fixes don't send them round again. After it, every check reruns only
+for what changed: a fix reruns the unit or integration test that pins it (a defect a QA
+scenario showed: also that scenario, inside QA); the full suites and every other end-to-end
+test run once, in step 12.
+
 1. **Commit the task's work first.** Uncommitted task changes → commit them now; every step
    after reads `HEAD` only.
 2. **One PR per ticket.** Find the ticket (in context, the id in the branch name, or the body
@@ -82,8 +88,8 @@ nothing to do (bento-learn: no learning survives) is done, not skipped.
    you didn't write, the branch was rebased onto a stale base and may carry copies of merged
    PRs. Rebuild it on `origin/<base>` with only this task's commits when each foreign commit
    already landed (`-` in `git cherry -v origin/<base>`, or its PR is merged); otherwise stop
-   and ask, since it may be a collaborator's or a dependency's work. Then merge or rebase
-   `origin/<base>` in; resolve conflicts before anything else.
+   and ask, since it may be a collaborator's or a dependency's work. Don't merge or rebase
+   `origin/<base>` in here: step 12 rebases once, at the end, and only when it must.
 4. **Capture learnings** *(default: `Learnings`; `no` → skip)*. Run `/bento-learn` on every session of this worktree's branch (Claude
    and Codex) and the full branch diff, on every run: only bento-learn decides that nothing
    survives, never your own read of the branch ("this PR is the learning", "already
@@ -105,7 +111,7 @@ nothing to do (bento-learn: no learning survives) is done, not skipped.
 7. **Security, then the repo's own checks** *(default)*. Inspect the branch diff, including
    QA fixes: changes to auth/permissions, trust boundaries, secret handling or sensitive data
    exposure, or untrusted input reaching queries, shells, file paths or templates → run
-   `/bento-cso` before final checks and the pre-PR review. Routine internal changes need no
+   `/bento-cso` before final checks; its fixes get step 10's increment review. Routine internal changes need no
    security pass. This is independent of the QA and pre-PR review preferences.
    Triage its evidenced findings against the code: fix verified local defects and add regression
    tests; unresolved product/public-contract decisions and uncertain findings go to step 11's
@@ -113,7 +119,7 @@ nothing to do (bento-learn: no learning survives) is done, not skipped.
    answered; never apply a policy while also listing it as an open question.
    No separate approval gate to run either specialist. Keep the audit
    scope and unresolved findings for the PR; a missing skill is an explicit verification gap.
-   Recheck affected docs after QA/security fixes. Run the unit and integration tests that pin the
+   Recheck affected docs after QA, security and pre-PR review fixes. Run the unit and integration tests that pin the
    change, plus lint and type-check (discover them from the repo, don't assume); no end-to-end
    test, even one QA just added. The full run, every check and the end-to-end tests, is once,
    on the last commit (step 12); later steps that rerun step 7 rerun only this. The branch changed an `AGENTS.md`
@@ -122,7 +128,7 @@ nothing to do (bento-learn: no learning survives) is done, not skipped.
    re-route each entry it rejects as `bento-learn` step 2 says, and move each one a `warning:`
    places under a subfolder to the `AGENTS.md` it names, unless every task needs it. Fix failures. Green is the gate;
    "it compiles" is not, and neither is a suite that runs zero tests. The diff changes behavior
-   and no test covers it → back to step 6; QA was skipped → stop and ask.
+   and no test covers it (an appearance-only change: QA's screenshots) → back to step 6; QA was skipped → stop and ask.
 8. **Review your own diff.** Read `git diff origin/<base>...HEAD` and the staged and unstaged
    diffs. Check: scope matches the task (no stray files, no debug code, no secrets), and every
    change is intended. Then run `bento-hotspots` in diff mode against `origin/<base>` and
@@ -130,13 +136,20 @@ nothing to do (bento-learn: no learning survives) is done, not skipped.
    step 7.
 9. **Commit** what steps 5–8 changed, in conventional style, one logical change per commit. If
    a commit hook reformats files, re-stage, rerun steps 7–8 on them, and retry.
-10. **Pre-PR review (local)** *(default: `Pre-PR review`; `skip` → skip)*. Run `/bento-adversarial-review` in ship mode. It picks its own
-    scope, commits verified fixes, and returns the reviewed sha and any questions. Record that
-    sha (as the skill describes) once every question is answered or carried into the PR body.
-    After verified fixes, rerun affected docs/security passes and repo checks if their surface
-    changed; carry any new questions to step 11. If those reruns commit anything, rerun the
-    pre-PR review on "commits since `<reviewed>`" and record its sha, so step 12's gate stays silent. Also skip if the user says "skip adversarial
-    review" or the skill isn't installed.
+10. **Pre-PR review (local)** *(default: `Pre-PR review`; `skip` → skip)*. One full review
+    per run, early: right after step 3. Run `/bento-adversarial-review` in ship mode in the
+    background, do steps 4–5 while it runs, and finish its triage and fixes before step 6. It
+    picks its own scope (a branch it already reviewed returns "already reviewed"), commits
+    verified fixes, and returns the reviewed sha `<reviewed>` and any questions; carry the
+    questions to step 11. After it, only increments: once step 9 is done, if anything was
+    committed since `<reviewed>`, rerun it with the explicit scope "commits since `<reviewed>`"
+    and keep the new `<reviewed>` it returns; its fixes get the docs and security rechecks
+    their surface needs (steps 5 and 7). Steps 11 and 12 do the same for their commits.
+    Record the last `<reviewed>` (as the skill shows) at the end of step 11, once each question
+    is answered or set for the PR body, so step 12's scope check and gate find it; a review
+    step 12 runs is recorded at once, its questions going to the PR body. The skill reviews the whole branch again only when an
+    increment rewrites most of it, and never reviews a commit twice. Also skip if the user says
+    "skip adversarial review" or the skill isn't installed.
 11. **The single stop before pushing** — only if there are L2 learnings to approve, or QA,
     security or pre-PR review questions to answer. The user asked not to be stopped ("ship and
     merge", an unattended run) → learnings alone never stop: list each L2 proposal, unapplied,
@@ -186,18 +199,28 @@ nothing to do (bento-learn: no learning survives) is done, not skipped.
     time: new questions from the security audit or pre-PR review, and every skipped decision
     with its default, go under
     `## Open review questions` in the PR body.
-12. **Final run, then push.** Every run, a commit request included: `git fetch origin <base>`;
-    it moved on files this branch touches → rebase onto it now (a later rebase redoes every
-    result), then rerun step 10's pre-PR review unless it was skipped: its scope check returns
-    "already reviewed" after a clean rebase and reviews what the rebase changed otherwise. Then
-    run every check once on this commit: the full suites, lint, type-check, build, and
+12. **Final run, then push.** Every run, a commit request included: `git fetch origin <base>`.
+    Rebase onto it only when it moved on files this branch touches (`git diff --name-only
+    HEAD...origin/<base>` shares a file with `git diff --name-only origin/<base>...HEAD`), or
+    the forge won't merge an out-of-date branch (GitHub: the base's protection requires
+    up-to-date branches); otherwise the branch merges as it is. Rebase once, now, before the
+    final run, then rerun the pre-PR review on its own scope unless step 10 was skipped: a
+    clean rebase carries the review, one with conflicts gets only its resolution reviewed.
+    **A branch whose checks already passed on its pre-rebase tip** (a ship record or merge
+    checklist naming that exact sha) reruns lint, type-check, build and the unit and integration
+    suites, and the end-to-end tests and QA paths only where the new base commits touch this
+    branch's files or code its pages share (layout, routing, auth, the e2e harness: `bento-qa`
+    step 7's selection; a visual check for a stylesheet), never because the repo's selective
+    runner picks this branch's own specs; the other results carry over, each recorded with why (Control Room: `check_off`
+    with `from`). Otherwise run every check once on this commit: the full suites, lint, type-check, build, and
     end-to-end tests chosen as in `bento-qa` step 7 on the final diff (QA's `E2E:` line, unless
     later commits reached other pages or shared code). The repo keeps a local per-commit
     record (a merge checklist) → run them through it, so the merge reuses them. A red test the
     branch doesn't touch → rerun it on `origin/<base>`: red there with the same failure is pre-existing, report
     it rather than fix it here. Red otherwise → fix and commit, give the fix the pre-PR review
-    on "commits since `<reviewed>`" unless step 10 was skipped, then run again: the ship record
-    names the commit the full run passed on. The forge's own checks are read after the push.
+    on "commits since `<reviewed>`" unless step 10 was skipped, then rerun lint, type-check,
+    build, the unit suites, the tests that were red, every check the failure kept from
+    finishing and the end-to-end tests of what the fix changed: the ship record names the commit the final run passed on. The forge's own checks are read after the push.
     Push only when the user asked for a push or a PR; a commit request is neither.
     First write the ship record for `HEAD`, one line per checklist step named below, each
     `done` or `skipped (<reason>)` as its todo was closed:

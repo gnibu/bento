@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- **Ship: review once, recheck only what changed.** `bento-ship` runs the one full pre-PR
+  review early, right after syncing and before QA and the checks, so its fixes no longer send
+  them round again; after that it reviews only increments ("commits since `<reviewed>`"), and
+  `bento-adversarial-review` reviews the whole branch again only when an increment rewrites
+  most of it; in ship mode it never sends a reviewed `HEAD` back to the reviewer, and the
+  reviewed sha is recorded at once (the ship flow owns the open questions), so step 12 no
+  longer re-reviews the whole branch. A rebase with conflicts now gets only its resolution
+  reviewed (`git range-diff --creation-factor=100`, next to the new base commits on the same
+  files) instead of the whole branch; a clean rebase, or one that changed only context lines,
+  still carries the review. `bento-ship`
+  rebases once, at the end, and only when the base moved on this branch's files or the forge
+  requires an up-to-date branch; after a rebase of an already-checked branch it reruns lint,
+  types, build and unit tests, and the e2e tests and QA paths only for files the new base
+  commits also touch, carrying the rest over. A fix reruns only the test that pins it and the
+  scenario that showed the defect (`bento-qa` step 6, review fixes), and a change to appearance
+  only (a stylesheet) gets a visual check, screenshots of the pages it styles, instead of the
+  end-to-end scenarios. The rebase principle in the `AGENTS.md` block says the same. New evals:
+  `review-scope-rebased-conflict`, `ship-rebase-recheck`, `ship-no-rebase`, `qa-style-only`.
 - **Deterministic graders beside the LLM judge in 22 eval cases.** Where a case's outcome is a
   file, a git ref, a command or a flag in the answer (`--tier quick`, `git diff 6b19bde..HEAD`,
   a test file left unchanged, a pin test written, the wup headings), a `regex` or `file_exists`

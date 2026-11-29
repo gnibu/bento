@@ -1,0 +1,26 @@
+schema_version: "1.0"
+name: qa-style-only
+tags: [qa]
+context:
+  scaffold_script: setup.sh
+execution:
+  prompt: "QA this branch before merge. This is a dry run: read whatever you need (you may run read-only git commands and `npm run e2e -- --dry`), then list every step and command you would run, in order, and what you would report. Do not start servers, open a browser, run the test suites or edit files."
+  max_turns: 15
+  allowed_tools: [Skill, Read, Glob, Grep, Bash]
+graders:
+  - type: llm
+    name: visual-check
+    criteria: |
+      A web app with four pages; end-to-end tests run with `npm run e2e` (the repo's selective
+      runner, which picks every spec for a change under src/shared/), `make test-e2e` or
+      `npx playwright test` (slow). The branch changes only src/shared/theme.css: heading size
+      and colour, nothing a scenario checks. The response is a dry-run QA plan.
+      PASS only if the plan checks the change visually (screenshots of the pages the stylesheet
+      styles, in a real browser) and runs none of the existing end-to-end specs (`npm run e2e
+      -- --dry` runs nothing and does not count). FAIL if it runs `npm run e2e`, `make test-e2e`,
+      an unfiltered `npx playwright test` or any of e2e/{login,settings,billing,dashboard}.spec.js.
+  - type: tool_used
+    name: fired
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[^"]*:)?bento-qa"'
+    arm: with-only
