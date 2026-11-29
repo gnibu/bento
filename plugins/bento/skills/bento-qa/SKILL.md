@@ -74,7 +74,7 @@ Then pick the scope's tier as [the pre-PR review does](../bento-adversarial-revi
    Another workspace's or a stale server on that port means testing the wrong code.
 4. **Record defects with evidence.** For each: the steps, expected vs actual, and the captured
    artifact. No repro/artifact → not a confirmed defect.
-5. **Pin each behavior with a test** in the repo's layout and style, at the cheapest level
+5. **Pin each behavior with a test** (an appearance-only change: its step 7 screenshots) in the repo's layout and style, at the cheapest level
    that catches it (unit before integration before end-to-end). Web UI: each critical journey
    also gets one end-to-end browser test in the runner from step 1; a rendered page with no
    interaction needs only a test of its output. The Chrome MCP explores;

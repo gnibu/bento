@@ -128,7 +128,7 @@ test run once, in step 12.
    re-route each entry it rejects as `bento-learn` step 2 says, and move each one a `warning:`
    places under a subfolder to the `AGENTS.md` it names, unless every task needs it. Fix failures. Green is the gate;
    "it compiles" is not, and neither is a suite that runs zero tests. The diff changes behavior
-   and no test covers it → back to step 6; QA was skipped → stop and ask.
+   and no test covers it (an appearance-only change: QA's screenshots) → back to step 6; QA was skipped → stop and ask.
 8. **Review your own diff.** Read `git diff origin/<base>...HEAD` and the staged and unstaged
    diffs. Check: scope matches the task (no stray files, no debug code, no secrets), and every
    change is intended. Then run `bento-hotspots` in diff mode against `origin/<base>` and
@@ -218,8 +218,8 @@ test run once, in step 12.
     branch doesn't touch → rerun it on `origin/<base>`: red there with the same failure is pre-existing, report
     it rather than fix it here. Red otherwise → fix and commit, give the fix the pre-PR review
     on "commits since `<reviewed>`" unless step 10 was skipped, then rerun lint, type-check,
-    build, the unit suites, the tests that were red and every check the failure kept from
-    finishing: the ship record names the commit the final run passed on. The forge's own checks are read after the push.
+    build, the unit suites, the tests that were red, every check the failure kept from
+    finishing and the end-to-end tests of what the fix changed: the ship record names the commit the final run passed on. The forge's own checks are read after the push.
     Push only when the user asked for a push or a PR; a commit request is neither.
     First write the ship record for `HEAD`, one line per checklist step named below, each
     `done` or `skipped (<reason>)` as its todo was closed:
