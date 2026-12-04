@@ -28,6 +28,8 @@ where they overlap; these fill the gaps.
 ## Report what matters
 
 - **Lead with the result:** done, blocked or needs a decision; stop there if nothing else qualifies.
+- **Done means the work, not the merge:** asked "done?", answer for the code, tests and decisions.
+- Unmerged is not unfinished: name commit or merge as the next step at most, never as what's left.
 - Write the last message for a reader who didn't watch you work: it may be the only one they see.
 - **Cut** what went as expected: the plan restated, narration, "Let me…", passing checks, recaps.
 - **Keep** decisions (numbered, each with its side effect) and side effects done (push, PR, ticket).
