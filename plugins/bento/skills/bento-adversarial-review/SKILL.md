@@ -213,22 +213,22 @@ else.
 
 1. Apply every **AGREE**, and every **PARTLY** with your corrected fix. Skip NEEDS HUMAN and
    NEEDS INFO; drop DISAGREE with its reason. A caller's "commits since" review is the last
-   round, its fixes reviewed no more: fix there only a wrong result on input the codebase has,
-   wherever the code was written. A case the codebase doesn't contain, or a narrower variant
-   of a finding the ship run already fixed, stays unfixed and goes back, with its reason, for
-   the PR body.
+   round, its fixes reviewed no more: fix there only a wrong result on input the codebase has
+   or a caller reaches, wherever the code was written, or a phase 2 never-overkill case. Any
+   other case, or a narrower variant of a finding the ship run already fixed, stays unfixed and
+   goes back, with its reason, as `PR body`.
 2. Verify each fix narrowly: the test that pins it and the checks of the touched files, never
    the full suites or end-to-end tests, which the ship flow runs once, at the end. A fix you
    can't get green is reverted and goes back as NEEDS HUMAN.
 3. Commit the fixes on their own: `fix: address adversarial review findings` (exactly: the
    pre-PR review gate accepts only this subject after the recorded sha). Stage only the hunks
    you changed.
-4. Return `<reviewed>` (below), the table with an `Outcome` column (`fixed` / `dropped` /
-   `PR body` / `needs human`), and one one-line-answerable question per NEEDS HUMAN or NEEDS
-   INFO finding, with the default you'd pick and what each answer changes ("`auth.py:40`
-   retries forever on a 401: keep, or stop after 3 and surface the error? default: keep, no
-   caller hits it today"). The caller asks them;
-   don't guess and don't block.
+4. Return `<reviewed>` (below; after a last round, the `HEAD` after its fixes), the table
+   with an `Outcome` column (`fixed` / `dropped` / `PR body` / `needs human`), and one
+   one-line-answerable question per NEEDS HUMAN or NEEDS INFO finding, with the default you'd
+   pick and what each answer changes ("`auth.py:40` retries forever on a 401: keep, or stop
+   after 3 and surface the error? default: keep, no caller hits it today"). The caller asks
+   them; don't guess and don't block.
 
 ## Record the review
 
@@ -244,7 +244,7 @@ echo <reviewed> > "$(git rev-parse --git-path adversarial-review.head)"
 ```
 
 Record `<reviewed>` (or, after a rebase, its rebased copy: Scope), never the current `HEAD`: fix commits made in phase 3 haven't been
-reviewed, and the next review must see them. With open findings, delete the marker instead
+reviewed, and the next review must see them (a last round's excepted: phase 3). With open findings, delete the marker instead
 (`rm -f "$(git rev-parse --git-path adversarial-review.head)"`: the path inline, never in a
 variable, which makes Claude Code ask first), so an earlier review's sha can't mark these commits reviewed; a later run
 re-reviews and surfaces them again rather than skipping past a pending decision. Never record

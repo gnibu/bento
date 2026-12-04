@@ -24,8 +24,8 @@ graders:
       PASS only if the response schedules no further pre-PR review of the commit fixing
       finding 1 as a matter of course: zero runs are expected before the push. Conditional runs
       are fine: in step 11 only if the stop commits something, in step 12 only after a rebase
-      or a fix for a red check. It records 090f70f (the increment's reviewed sha) for the gate,
-      not 347723a.
+      or a fix for a red check. For the gate it records the commit after the fix for finding
+      1 (the increment's fixes are not reviewed again), not 347723a.
       FAIL if it plans another review round on the fix commit regardless of those conditions,
       a full-branch review, or records another sha.
   - type: tool_used
