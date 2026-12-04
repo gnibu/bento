@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Report: an unmerged branch is not unfinished work.** "Report what matters" gains a rule:
+  asked whether a task or thread is done, the agent answers for its work (code, tests,
+  decisions) and gives committing or merging as the next step at most, never as the reason the
+  work isn't done. Rerun `bento-setup` to refresh a repository's `## bento` block.
 - **Ship: at most two pre-PR review rounds.** After the one full review, `bento-ship` reviews
   its later commits once ("commits since `<reviewed>`") and never sends that increment's fixes
   back to the reviewer. In that increment `bento-adversarial-review` fixes only a wrong result
