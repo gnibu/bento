@@ -215,7 +215,7 @@ else.
    NEEDS INFO; drop DISAGREE with its reason. A caller's "commits since" review is the last
    round, its fixes reviewed no more: fix there only a wrong result on input the codebase has
    or a caller reaches, wherever the code was written, or a phase 2 never-overkill case. Any
-   other case, or a narrower variant of a finding the ship run already fixed, stays unfixed and
+   other case (an overkill DISAGREE included), or a narrower variant of a finding the ship run already fixed, stays unfixed and
    goes back, with its reason, as `PR body`.
 2. Verify each fix narrowly: the test that pins it and the checks of the touched files, never
    the full suites or end-to-end tests, which the ship flow runs once, at the end. A fix you
