@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Ship: at most two pre-PR review rounds.** After the one full review, `bento-ship` reviews
+  its later commits once ("commits since `<reviewed>`") and never sends that increment's fixes
+  back to the reviewer. In that increment `bento-adversarial-review` fixes only a wrong result
+  on input the codebase has; a case the codebase doesn't contain, or a narrower variant of a
+  finding already fixed, goes unfixed to the PR body's `## Open review questions`. A heuristic
+  change no longer chains fix-and-review rounds on ever narrower edge cases.
 - **Ship's final run rechecks fixes fully.** After a rebase, a fix committed then also reruns
   the end-to-end tests and QA paths of what it changed, and a fix for a red test reruns the
   integration suites, not only the unit suites, and the QA paths of what it changed.

@@ -141,10 +141,13 @@ test run once, in step 12.
     background, do steps 4–5 while it runs, and finish its triage and fixes before step 6. It
     picks its own scope (a branch it already reviewed returns "already reviewed"), commits
     verified fixes, and returns the reviewed sha `<reviewed>` and any questions; carry the
-    questions to step 11. After it, only increments: once step 9 is done, if anything was
-    committed since `<reviewed>`, rerun it with the explicit scope "commits since `<reviewed>`"
-    and keep the new `<reviewed>` it returns; its fixes get the docs and security rechecks
-    their surface needs (steps 5 and 7). Steps 11 and 12 do the same for their commits.
+    questions to step 11. After it, one increment: once step 9 is done, if anything was
+    committed since `<reviewed>`, rerun it once with the explicit scope "commits since
+    `<reviewed>`" and keep the new `<reviewed>` it returns; its fixes get the docs and security
+    rechecks their surface needs (steps 5 and 7), never another review round. It fixes only a
+    wrong result on input the codebase has, wherever the code was written; the rest goes under
+    `## Open review questions` in the PR body, without a stop. Steps 11 and 12 each give their
+    own commits one such increment.
     Record the last `<reviewed>` (as the skill shows) at the end of step 11, once each question
     is answered or set for the PR body, so step 12's scope check and gate find it; a review
     step 12 runs is recorded at once, its questions going to the PR body. The skill reviews the whole branch again only when an

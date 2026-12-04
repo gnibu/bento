@@ -212,7 +212,11 @@ Being called by a ship flow is standing approval to fix verified defects. It cov
 else.
 
 1. Apply every **AGREE**, and every **PARTLY** with your corrected fix. Skip NEEDS HUMAN and
-   NEEDS INFO; drop DISAGREE with its reason.
+   NEEDS INFO; drop DISAGREE with its reason. A caller's "commits since" review is the last
+   round, its fixes reviewed no more: fix there only a wrong result on input the codebase has,
+   wherever the code was written. A case the codebase doesn't contain, or a narrower variant
+   of a finding the ship run already fixed, stays unfixed and goes back, with its reason, for
+   the PR body.
 2. Verify each fix narrowly: the test that pins it and the checks of the touched files, never
    the full suites or end-to-end tests, which the ship flow runs once, at the end. A fix you
    can't get green is reverted and goes back as NEEDS HUMAN.
@@ -220,10 +224,10 @@ else.
    pre-PR review gate accepts only this subject after the recorded sha). Stage only the hunks
    you changed.
 4. Return `<reviewed>` (below), the table with an `Outcome` column (`fixed` / `dropped` /
-   `needs human`), and one one-line-answerable question per NEEDS HUMAN or NEEDS INFO finding,
-   with the default you'd pick and what each answer changes ("`auth.py:40` retries forever on
-   a 401: keep, or stop after 3 and surface the error? default: keep, no caller hits it
-   today"). The caller asks them;
+   `PR body` / `needs human`), and one one-line-answerable question per NEEDS HUMAN or NEEDS
+   INFO finding, with the default you'd pick and what each answer changes ("`auth.py:40`
+   retries forever on a 401: keep, or stop after 3 and surface the error? default: keep, no
+   caller hits it today"). The caller asks them;
    don't guess and don't block.
 
 ## Record the review
