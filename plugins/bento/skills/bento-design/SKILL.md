@@ -27,7 +27,7 @@ and the UI is just as confusing. The UI should work without reading it.
 3. **Prove it.** Screenshot the changed UI and list its visible strings; cut every one the UI
    works without. If the change places, aligns or spaces things, render it at the person's screen
    scale (2× on a Mac; in a browser, CDP `Emulation.setDeviceMetricsOverride` `deviceScaleFactor`),
-   zoom 8× and compare where each shape's ink starts and ends: never element boxes or a 1× shot.
+   zoom 8× and compare where each shape's ink starts and ends: never element boxes or a lower scale.
 
 ## Guardrails
 
