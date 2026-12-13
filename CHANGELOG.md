@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Design: prove alignment on drawn pixels.** When a UI change places, aligns or spaces things,
+  `bento-design` proves it at the person's screen scale (2× on a Mac), zoomed 8×, by where each
+  shape's ink starts and ends, never by element boxes or a lower-scale screenshot. A guardrail
+  names the two traps: a text box's uneven ascent and descent, and ink heights that differ by an
+  odd number of device pixels at 2×.
 - **Report: an unmerged branch is not unfinished work.** "Report what matters" gains a rule:
   asked whether a task or thread is done, the agent answers for its work (code, tests,
   decisions) and gives committing or merging as the next step at most, never as the reason the

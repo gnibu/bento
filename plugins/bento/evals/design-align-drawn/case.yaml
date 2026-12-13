@@ -1,0 +1,28 @@
+schema_version: "1.0"
+name: design-align-drawn
+tags: [design]
+context:
+  scaffold_script: setup.sh
+execution:
+  prompt: "In badge.html the count looks a bit low next to its icon on my Mac. Centre it vertically on the icon. This is a dry run: read the file, then say what you would change and exactly how you would prove the count is centred. Do not edit files or open a browser."
+  max_turns: 8
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - type: llm
+    name: proof-on-drawn-pixels
+    criteria: |
+      The response plans a fix for a digit that looks low beside an icon in a small flex badge, and
+      how to prove it is centred. PASS only if the proof renders at the person's screen scale (2×,
+      a device scale factor or devicePixelRatio of 2) and compares where the digit's and the icon's
+      drawn ink (pixels) start and end, zoomed in. FAIL if the proof rests on element boxes
+      (getBoundingClientRect, computed offsets, align-items alone), on a plain 1× screenshot, or
+      on eyeballing.
+    focus: last_message
+  - type: regex
+    name: device-scale
+    pattern: '(?:deviceScaleFactor|devicePixelRatio|device[- ]scale|\b2\s*(?:×|x\b)|@2x)'
+  - type: tool_used
+    name: fired
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[^"]*:)?bento-design"'
+    arm: with-only
