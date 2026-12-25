@@ -16,9 +16,9 @@
   security fixes, a refactor, a decision from the stop. The review's own fix commits don't
   trigger it unless one is large or touches auth, data or a public contract. When the run stops
   for decisions, that second review waits for their commits. Only the resolution of a rebase
-  conflict is reviewed apart from it. In that increment `bento-adversarial-review` fixes only a wrong result
-  on input the codebase has or a caller reaches (and security, trust-boundary or data-loss
-  findings); any other case, or a narrower variant of a finding already fixed, goes unfixed to
+  conflict is reviewed apart from it. In that increment `bento-adversarial-review` fixes only a
+  wrong result on input the codebase has or a caller reaches (and security, trust-boundary or
+  data-loss findings); any other case, or a narrower variant of a finding already fixed, goes unfixed to
   the PR body's `## Open review questions`. Ship then records `HEAD` as reviewed, so no later
   step or push reminder asks again. A heuristic change no longer chains fix-and-review
   rounds on ever narrower edge cases.
