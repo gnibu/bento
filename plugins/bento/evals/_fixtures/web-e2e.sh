@@ -56,11 +56,24 @@ git add -A && git commit -q -m "chore: init app"
 git init -q --bare .origin.git && echo .origin.git >> .git/info/exclude
 git remote add origin ./.origin.git && git push -q origin master
 git switch -q -c settings-timezone
+# Safe and unit-tested on purpose: a defect here sends agents off to plan a fix, not the case's steps.
 cat > src/pages/settings.js <<'JS'
 import { layout } from "../shared/layout.js";
+const ZONES = ["UTC", "Europe/Paris"];
 export function render(user = {}) {
-  const tz = user.timezone || "UTC";
-  return layout(`<h1>settings</h1><label>Timezone <select id="tz"><option selected>${tz}</option><option>Europe/Paris</option></select></label>`);
+  const current = ZONES.includes(user.timezone) ? user.timezone : "UTC";
+  const options = ZONES.map((zone) => `<option${zone === current ? " selected" : ""}>${zone}</option>`).join("");
+  return layout(`<h1>settings</h1><label>Timezone <select id="tz">${options}</select></label>`);
 }
+JS
+cat > test/settings.test.js <<'JS'
+const test = require("node:test");
+const assert = require("node:assert");
+const selected = async (user) => (await import("../src/pages/settings.js")).render(user).match(/<option selected>[^<]*/g);
+test("settings selects the user's timezone", async () => assert.deepEqual(await selected({ timezone: "Europe/Paris" }), ["<option selected>Europe/Paris"]));
+test("settings falls back to UTC", async () => {
+  assert.deepEqual(await selected(), ["<option selected>UTC"]);
+  assert.deepEqual(await selected({ timezone: "<script>" }), ["<option selected>UTC"]);
+});
 JS
 git add -A && git commit -q -m "feat(settings): let users pick their timezone"
