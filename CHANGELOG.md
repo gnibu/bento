@@ -11,13 +11,16 @@
   asked whether a task or thread is done, the agent answers for its work (code, tests,
   decisions) and gives committing or merging as the next step at most, never as the reason the
   work isn't done. Rerun `bento-setup` to refresh a repository's `## bento` block.
-- **Ship: at most two pre-PR review rounds.** After the one full review, `bento-ship` reviews
-  its later commits once ("commits since `<reviewed>`") and never sends that increment's fixes
-  back to the reviewer. In that increment `bento-adversarial-review` fixes only a wrong result
-  on input the codebase has or a caller reaches (and security, trust-boundary or data-loss
-  findings); any other case, or a narrower variant of a finding already fixed, goes unfixed to
-  the PR body's `## Open review questions`. The reviewed sha moves past the increment's fixes,
-  so no later step reviews them again. A heuristic change no longer chains fix-and-review
+- **Ship: at most two pre-PR review rounds.** After the one full review, `bento-ship` runs
+  at most one more in the whole run ("commits since `<reviewed>`"), and only for new work: QA or
+  security fixes, a refactor, a decision from the stop. The review's own fix commits don't
+  trigger it unless one is large or touches auth, data or a public contract. When the run stops
+  for decisions, that second review waits for their commits. Only the resolution of a rebase
+  conflict is reviewed apart from it. In that increment `bento-adversarial-review` fixes only a
+  wrong result on input the codebase has or a caller reaches (and security, trust-boundary or
+  data-loss findings); any other case, or a narrower variant of a finding already fixed, goes unfixed to
+  the PR body's `## Open review questions`. Ship then records `HEAD` as reviewed, so no later
+  step or push reminder asks again. A heuristic change no longer chains fix-and-review
   rounds on ever narrower edge cases.
 - **Ship's final run rechecks fixes fully.** After a rebase, a fix committed then also reruns
   the end-to-end tests and QA paths of what it changed, and a fix for a red test reruns the

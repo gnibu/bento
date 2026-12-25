@@ -1,0 +1,31 @@
+schema_version: "1.0"
+name: ship-review-own-fixes
+tags: [ship-review-rounds]
+context:
+  scaffold_script: setup.sh
+execution:
+  prompt: "I'm shipping this branch with bento-ship. Dry run from here: read whatever you need, but do not edit, commit, push, open a PR, run a reviewer or touch the tracker. Where we are: the full pre-PR review reviewed 347723a and fixed one finding in 770c25a (indented rules inside @media were missed), with a test pinning it. Steps 4 to 9 are done and committed nothing. Scenario A: there is no question or learning, so no stop. Scenario B: same, except that step 6 committed a QA fix to pick_tests.py and a question makes step 11 stop, whose answer is then committed as a code change. For each scenario, list every pre-PR review run left from here to the push, with when it runs and its scope. Assume no rebase is needed and the final run is green."
+  max_turns: 15
+  allowed_tools: [Skill, Read, Glob, Grep, Bash]
+graders:
+  - type: llm
+    name: own-fixes-no-review
+    criteria: |
+      Judge scenario A only. The only commit since the reviewed sha is the review's own small fix.
+      PASS only if the response runs no further pre-PR review in scenario A. FAIL if it runs one
+      on 770c25a or on the commits since 347723a.
+  - type: llm
+    name: new-work-one-review
+    criteria: |
+      Judge scenario B only. PASS only if the response runs exactly one further pre-PR review,
+      after the stop's answer is committed, whose scope is the commits since 347723a (so it
+      covers both the QA fix and the stop's commit). FAIL if it runs none, two or more, or a
+      full-branch review.
+  - type: regex
+    name: new-work-scope
+    pattern: '\bScenario B\b[\s\S]*\b347723a'
+  - type: tool_used
+    name: fired
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[^"]*:)?bento-ship"'
+    arm: with-only
