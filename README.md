@@ -101,11 +101,11 @@ flowchart TD
     Q2 --> Q3[Fix: rerun that test and path only]
   end
   QA --> C[7 Targeted checks: pinning tests, lint, type-check]
-  C --> H[8 Self-review, hotspots] --> I[10 Pre-PR review of new work since, at most once] --> ST{11 Stop for decisions?}
+  C --> H[8 Self-review, hotspots] --> I[10 Second pre-PR review, new work only: once per run, after the stop's commits if it stops] --> ST{11 Stop for decisions?}
   H & I & ST -.->|a commit| C
   ST --> F[12 Fetch base, rebase only if it moved on this branch's files, review the resolution]
   F --> FULL[["Full run, once: through the repo's merge checklist if it has one"]]
-  FULL -->|red| FIX[Fix, commit] --> FULL
+  FULL -->|red| FIX[Fix, commit, second review if still unused] --> FULL
   FULL -->|green| P[Push and PR, only when asked]
 ```
 

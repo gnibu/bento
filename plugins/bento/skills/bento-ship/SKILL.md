@@ -111,7 +111,7 @@ test run once, in step 12.
 7. **Security, then the repo's own checks** *(default)*. Inspect the branch diff, including
    QA fixes: changes to auth/permissions, trust boundaries, secret handling or sensitive data
    exposure, or untrusted input reaching queries, shells, file paths or templates → run
-   `/bento-cso` before final checks; its fixes get step 10's increment review. Routine internal changes need no
+   `/bento-cso` before final checks; its fixes are new work for step 10's one increment. Routine internal changes need no
    security pass. This is independent of the QA and pre-PR review preferences.
    Triage its evidenced findings against the code: fix verified local defects and add regression
    tests; unresolved product/public-contract decisions and uncertain findings go to step 11's
@@ -150,10 +150,12 @@ test run once, in step 12.
     result on input the codebase has or a caller reaches, or a security, trust-boundary or
     data-loss defect; its fixes get the docs and security rechecks their surface needs (steps
     5 and 7). Its `PR body` findings go under `## Open review questions` (no PR this run: in
-    the report), without a stop; its questions go to step 11, or there too once the stop is past.
+    the report), without a stop; its questions go to step 11. Past the stop, every review's
+    questions go to the PR body too.
     Record `HEAD` (as the skill shows) at the end of step 11, once each question is answered or
-    set for the PR body, and again after any commit or rebase review in step 12, so the scope
-    check and gate don't ask again for commits this step exempts. The skill reviews the whole branch again only when an
+    set for the PR body, so the scope check and gate don't ask again for commits this step
+    exempts. Step 12 commits or rebases → record it again, after the review that is due there,
+    never before. The skill reviews the whole branch again only when an
     increment rewrites most of it, and never reviews a commit twice. Also skip if the user says
     "skip adversarial review" or the skill isn't installed.
 11. **The single stop before pushing** — only if there are L2 learnings to approve, or QA,
@@ -200,7 +202,7 @@ test run once, in step 12.
 
     After the reply, commit approved learnings on their own and each decision as its own
     verified commit. Recheck affected docs and rerun the security audit if those commits change
-    its surface; rerun the repo's checks. Then run step 10's increment if it is due and hasn't run. Never stop a second
+    its surface; rerun the repo's checks. Then run step 10's increment if step 10 wasn't skipped, it is due and it hasn't run. Never stop a second
     time: new questions from the security audit or pre-PR review, and every skipped decision
     with its default, go under
     `## Open review questions` in the PR body.
@@ -225,7 +227,7 @@ test run once, in step 12.
     record (a merge checklist) → run them through it, so the merge reuses them. A red test the
     branch doesn't touch → rerun it on `origin/<base>`: red there with the same failure is pre-existing, report
     it rather than fix it here. Red otherwise → fix and commit, run step 10's increment on
-    the fix if it hasn't run, then rerun lint, type-check,
+    the fix if step 10 wasn't skipped and it hasn't run, then rerun lint, type-check,
     build, the unit and integration suites, the tests that were red, every check the failure kept from
     finishing and the end-to-end tests and QA paths of what the fix changed: the ship record names the commit the final run passed on. The forge's own checks are read after the push.
     Push only when the user asked for a push or a PR; a commit request is neither.
