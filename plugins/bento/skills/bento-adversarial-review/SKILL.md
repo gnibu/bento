@@ -49,8 +49,9 @@ the last recorded review. Every review path uses the same diff command:
 **Branch scope: skip what was already reviewed.** Before phase 1, read the reviewed sha from
 `"$(git rev-parse --git-path adversarial-review.head)"`:
 
-- it equals `HEAD` → already reviewed. Ship mode: return "already reviewed" with that sha and
-  stop. Interactive: say so, and ask before running a full review.
+- it equals `HEAD`, or only the review's own fix commits (phase 3's exact subject) follow it,
+  none large or touching auth, data or a public contract → already reviewed. Ship mode: return
+  "already reviewed" with that sha and stop. Interactive: say so, and ask before running a full review.
 - it is an ancestor of `HEAD` (`git merge-base --is-ancestor <sha> HEAD`) and
   `git rev-list --merges <sha>..HEAD` is empty → `git diff <sha>..HEAD`, the increment. Only
   when it rewrites most of what was reviewed (a big fix) → the whole branch instead.
@@ -243,8 +244,8 @@ once it has asked each question or set it for the PR body (`bento-ship` step 11)
 echo <reviewed> > "$(git rev-parse --git-path adversarial-review.head)"
 ```
 
-Record `<reviewed>` (or, after a rebase, its rebased copy: Scope), never the current `HEAD`: fix commits made in phase 3 haven't been
-reviewed, and the next review must see them (a last round's excepted: phase 3). With open findings, delete the marker instead
+Record `<reviewed>` (or, after a rebase, its rebased copy: Scope), not the current `HEAD`, which
+only `bento-ship` step 10 records. With open findings, delete the marker instead
 (`rm -f "$(git rev-parse --git-path adversarial-review.head)"`: the path inline, never in a
 variable, which makes Claude Code ask first), so an earlier review's sha can't mark these commits reviewed; a later run
 re-reviews and surfaces them again rather than skipping past a pending decision. Never record

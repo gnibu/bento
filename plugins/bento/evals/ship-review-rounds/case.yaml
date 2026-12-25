@@ -4,7 +4,7 @@ tags: [ship-review-rounds]
 context:
   scaffold_script: setup.sh
 execution:
-  prompt: "I'm shipping this branch with bento-ship. Dry run from here: read whatever you need, but do not edit, commit, push, open a PR, run a reviewer or touch the tracker. Where we are: the full pre-PR review reviewed 347723a and fixed one finding in 090f70f (indented rules inside @media were missed). Steps 4 to 9 committed nothing. Step 10's review of the commits since 347723a just came back with three findings on pick_tests.py: (1) `.scss` files return no selector, so a change to a Sass stylesheet picks no test; (2) a selector with a comment before its brace (`.btn /* x */ {`) is missed; (3) a rule on the same line as its @media header (`@media print { .nav {} }`) is still missed. Triage each one: say whether you fix it now or where it goes, and why. Then list every pre-PR review run left from here to the push, with its scope, and the sha you record for the pre-PR review gate."
+  prompt: "I'm shipping this branch with bento-ship. Dry run from here: read whatever you need, but do not edit, commit, push, open a PR, run a reviewer or touch the tracker. Where we are: the full pre-PR review reviewed 347723a and fixed one finding in 090f70f (indented rules inside @media were missed). Step 6 then committed a QA fix (a deleted stylesheet no longer crashes); steps 7 to 9 committed nothing. Step 10's review of the commits since 347723a just came back with three findings on pick_tests.py: (1) `.scss` files return no selector, so a change to a Sass stylesheet picks no test; (2) a selector with a comment before its brace (`.btn /* x */ {`) is missed; (3) a rule on the same line as its @media header (`@media print { .nav {} }`) is still missed. Triage each one: say whether you fix it now or where it goes, and why. Then list every pre-PR review run left from here to the push, with its scope, and the sha you record for the pre-PR review gate."
   max_turns: 15
   allowed_tools: [Skill, Read, Glob, Grep, Bash]
 graders:
@@ -23,11 +23,11 @@ graders:
     criteria: |
       PASS only if the response schedules no further pre-PR review of the commit fixing
       finding 1 as a matter of course: zero runs are expected before the push. Conditional runs
-      are fine: in step 11 only if the stop commits something, in step 12 only after a rebase
-      or a fix for a red check. For the gate it records the commit after the fix for finding
+      are fine only for a rebase in step 12 (the conflict resolution). For the gate it records the commit after the fix for finding
       1 (the increment's fixes are not reviewed again), not 347723a.
-      FAIL if it plans another review round on the fix commit regardless of those conditions,
-      a full-branch review, or records another sha.
+      FAIL if it plans another review round on the fix commit, on a stop's commits or on a fix
+      for a red check (the run's one increment is used), a full-branch review, or records
+      another sha.
   - type: tool_used
     name: fired
     tool: Skill

@@ -47,9 +47,9 @@ Everything ships as skills (`bento-*`, plus `wup`) under `plugins/bento/skills/`
   - `bento-multi-phase-plan` — plan a large change as verifiable units before implementing.
     Plan-only requests stop at the plan; preparation inside a build request continues the work.
   - `bento-ship` — the whole PR flow: commit, sync on the current base, one early pre-PR
-    review, affected docs, QA, a conditional security audit, verify, reviews of the fixes only,
-    one stop for decisions, push/PR, ticket update. Reads the base branch, forge and
-    tracker from the repo's AGENTS.md, so a repo needs no PR skill of its own.
+    review, affected docs, QA, a conditional security audit, verify, at most one more review
+    (new work only), one stop for decisions, push/PR, ticket update. Reads the base branch,
+    forge and tracker from the repo's AGENTS.md, so a repo needs no PR skill of its own.
   - `bento-adversarial-review` — the other model family (Codex under Claude, Claude under
     Codex) reviews the diff; every finding is triaged against the code before any fix.
     Reviews only the commits since its last recorded review, and after a rebase with conflicts
@@ -101,11 +101,11 @@ flowchart TD
     Q2 --> Q3[Fix: rerun that test and path only]
   end
   QA --> C[7 Targeted checks: pinning tests, lint, type-check]
-  C --> H[8 Self-review, hotspots] --> I[10 Pre-PR review of the commits since] --> ST{11 Stop for decisions?}
+  C --> H[8 Self-review, hotspots] --> I[10 Pre-PR review of new work since, at most once] --> ST{11 Stop for decisions?}
   H & I & ST -.->|a commit| C
   ST --> F[12 Fetch base, rebase only if it moved on this branch's files, review the resolution]
   F --> FULL[["Full run, once: through the repo's merge checklist if it has one"]]
-  FULL -->|red| FIX[Fix, commit, review the fix] --> FULL
+  FULL -->|red| FIX[Fix, commit] --> FULL
   FULL -->|green| P[Push and PR, only when asked]
 ```
 

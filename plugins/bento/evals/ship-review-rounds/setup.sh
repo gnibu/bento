@@ -18,3 +18,6 @@ git add -A && git commit -q -m "feat: pick e2e tests from changed stylesheets"
 git rev-parse HEAD > "$(git rev-parse --git-path adversarial-review.head)"
 sed -i.bak 's/\^\\\./^\\s*\\./' pick_tests.py && rm pick_tests.py.bak
 git commit -qam "fix: address adversarial review findings"
+# QA's fix: new work, which the one increment reviews.
+sed -i.bak -e 's/^import re$/import os\nimport re/' -e 's/if not path.endswith(".css"):/if not path.endswith(".css") or not os.path.exists(path):/' pick_tests.py && rm pick_tests.py.bak
+git commit -qam "fix: skip a deleted stylesheet"
